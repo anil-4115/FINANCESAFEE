@@ -74,3 +74,7 @@ npm run test:integration
 The integration suite creates and drops its own temporary test database. Use a **test MongoDB instance**, not your production URI. It covers registration and sign-in, protected endpoints, account isolation, the scanner, transactions and alerts, budgets, goals, the simulator, incident logging and the quiz.
 
 Educational demo only. Use synthetic data, not bank credentials, passwords from another service, OTPs, account numbers or real statements.
+
+## Production hosting
+
+See [DEPLOY.md](DEPLOY.md) for deploying Express on Render, the static frontend on Vercel and the database on MongoDB Atlas. Never commit your Atlas URI.

@@ -24,6 +24,7 @@
     <div class="card">
       <div class="switch" aria-label="Account mode"><button id="login-mode" aria-pressed="true">Sign in</button><button id="register-mode" aria-pressed="false">Create account</button></div>
       <form id="auth-form">
+        <label id="income-field" hidden>Monthly income in ₹ (optional)<input name="monthlyIncome" type="number" min="0" max="10000000" step="0.01"></label>
         <label id="name-field" hidden>Name<input name="name" maxlength="60" autocomplete="name"></label>
         <label>Email<input name="email" required type="email" maxlength="254" autocomplete="email"></label>
         <label>Password<input name="password" required type="password" minlength="10" maxlength="128" autocomplete="current-password"></label>
@@ -81,7 +82,8 @@
           </form>
         </article>
         <article class="card"><h2>Latest records</h2>
-          <label>Show records<select id="review-filter"><option value="all">All latest records</option><option value="pending">Needs review</option><option value="reviewed">Reviewed flags</option></select></label>
+          <div class="fields"><label>Type<select id="type-filter"><option value="">All types</option><option value="expense">Expense</option><option value="income">Income</option></select></label><label>Month<input id="month-filter" type="month"></label></div>
+          <label>Show records<select id="review-filter"><option value="all">All latest records</option><option value="flagged">All flagged</option><option value="clear">Unflagged</option><option value="pending">Needs review</option><option value="reviewed">Reviewed flags</option></select></label>
           <div id="transaction-list"></div></article>
       </div>
     </section>

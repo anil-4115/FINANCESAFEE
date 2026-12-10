@@ -35,16 +35,21 @@ function scanMessage(message) {
   };
 }
 
-// Edit these two values to change the rule and its on-screen explanation.
+const largeExpenseRupees = 10000;
 const expenseMultiplier = 3;
-const minimumIncreaseRupees = 500;
 
-function transactionRisk(amount, type, recentExpenses) {
-  if (type !== 'expense' || recentExpenses.length < 3) return { flagged: false, reason: '' };
-  const average = recentExpenses.reduce((total, entry) => total + entry.amount, 0) / recentExpenses.length;
-  return amount >= average * expenseMultiplier && amount - average >= minimumIncreaseRupees * 100
-    ? { flagged: true, reason: `At least ${expenseMultiplier}× your recent average expense and ₹${minimumIncreaseRupees} above it.` }
-    : { flagged: false, reason: '' };
+function transactionRisk(amount, type, recentExpenses, monthlyIncome, duplicate = false) {
+  const reasons = [];
+  if (type === 'expense') {
+    if (amount >= largeExpenseRupees * 100) reasons.push('Expense is at least ₹' + largeExpenseRupees.toLocaleString('en-IN') + '.');
+    if (monthlyIncome != null && amount * 2 > monthlyIncome) reasons.push('Above 50% of your monthly income.');
+    if (duplicate) reasons.push('Matching expense recorded within five minutes.');
+    const total = recentExpenses.reduce((sum, entry) => sum + entry.amount, 0);
+    if (recentExpenses.length >= 3 && amount * recentExpenses.length > expenseMultiplier * total) {
+      reasons.push('Above ' + expenseMultiplier + '× your recent average expense.');
+    }
+  }
+  return { flagged: reasons.length > 0, reasons, reason: reasons.join(' ') };
 }
 
 function monthKey() { return new Date().toISOString().slice(0, 7); }

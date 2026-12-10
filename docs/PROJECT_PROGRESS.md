@@ -12,6 +12,6 @@ The project uses plain HTML, CSS, and browser JavaScript, Express and the MongoD
 | Budgets and savings goals | Planning |
 | Report log, savings simulation and quiz | Tools |
 
-Task 4 has account-scoped CRUD and a recent-average rule. The historical Antigravity plan describes four transaction flags. Its shared transcript returned an empty body, so the exact definitions remain unverified. The demo preserves the existing rule. Tasks 5 and 6 use cookie-based authentication and existing dashboard flows. Task 7 has a rehearsed transaction walkthrough, a preview and live-edit instructions in the viva guide.
+Task 4 includes four independent expense warnings, type/category checks, scoped CRUD and type, flag and month filters. Other works for either transaction type. Salary is an income category. Existing records keep their saved explanations. The dashboard summarizes the current UTC month and Planning lists savings goals separately. Tasks 5 and 6 use cookie-based authentication and existing dashboard flows. Task 7 has a rehearsed transaction walkthrough, a preview and live-edit instructions in the viva guide.
 
 ![Desktop transaction review using synthetic expenses](transactions-demo.png)

@@ -12,3 +12,9 @@ Verification used Node 24, a fresh loopback MongoDB Community 7.0.26 data direct
 - `git diff --check` passed. The public health endpoint returned `{"status":"ok"}`. The public service received only a read-only health request.
 
 The browser rehearsal covered the transaction demonstration. Scanner, planning and tools were exercised through the API suite only. The historical four-rule acceptance criteria could not be recovered from the shared link. Existing stored records require no migration.
+
+## 10 December 2026 · Recovered Task 4 rules
+
+The original test transcript supplied four thresholds and clarified the optional account income. Replaced the earlier single-rule assessment with four accumulating reasons. The signup form accepts monthly income in rupees and stores paise. Income transactions bypass expense warnings. Edits recalculate reasons and use the original server creation time. Existing documents need no backfill. Added type, month and flag filters before the API's 100-result limit. The frontend keeps reviewed and pending views and displays all saved reasons.
+
+Final checks used synthetic accounts in a fresh local MongoDB 7.0.26 database. Unit tests passed 9/9. The REST integration test passed 1/1 including four simultaneous reasons on a saved expense, account isolation, category validation, five-minute equality and one millisecond outside the window, timestamp spoofing, legacy single-reason reads, filters, edit and delete. A Chromium rehearsal passed signup with income, editable presets, review, logout/login, four displayed reasons, month/type filters and mobile width at 390 px. The initial mobile check found overflow in the month control; stacking the filter fields resolved it.

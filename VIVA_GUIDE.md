@@ -54,7 +54,7 @@ The same Express app serves the static files and the APIs. This removes a separa
 
 1. Add an expense in the form. The browser sends **merchant**, **type**, **category**, **date** and **amount** to `POST /api/transactions`.
 2. Express validates the fields and converts rupees to integer paise. For example, ₹19.06 becomes `1906`. Storing integers keeps totals from accumulating floating-point rounding errors.
-3. The route loads up to 12 prior expenses with dates no later than the new entry. The alert rule needs at least three prior samples. With ₹400, ₹450 and ₹500, the mean is **₹450**. ₹2,500 exceeds both **3 × ₹450 = ₹1,350** and **₹450 + ₹500 = ₹950**, so it is flagged. A flag indicates an unusual amount, not proven fraud.
+3. The route loads up to 12 prior expenses with dates no later than the new entry. The spending-spike check needs at least three samples. With ₹400, ₹450 and ₹500, the mean is **₹450**. ₹2,500 exceeds **3 × ₹450 = ₹1,350**, so it is flagged. A flag indicates an unusual amount, not proven fraud.
 4. The record is inserted into `transactions` and returned as JSON. Edit and delete include both the record ID and the signed-in user's ID in the query. Another account cannot edit a record just by guessing its ID.
 5. The Overview calls `GET /api/dashboard`. It sums income and expenses for the current UTC month and groups expenses by category. Its safety score starts at 100, subtracts 15 per flagged transaction, 10 per exceeded category budget and 15 if spending exceeds income, then bottoms out at 0. A new account has no score.
 6. Clicking **Mark reviewed** sets `reviewed: true` on a flagged record. It clears the alert from the review list without claiming the transaction is safe or erasing its original flag.
@@ -102,7 +102,15 @@ Start with an empty synthetic account on the local test server. Open Transaction
 |---|---|---|
 | A button label or an example expense | `public/index.html` | Find “Lunch” in the Demo expense select. Edit its display text and option value together, save, and refresh. |
 | The accent color | `public/styles.css` | Change `--mint` in the first rule, save, and refresh. The logo and accent text use this color. |
-| The expense threshold | `src/safety.js` | Find `expenseMultiplier` and `minimumIncreaseRupees`. For example, set the multiplier to 2. With three ₹450 expenses, a new ₹1,000 expense now qualifies because it exceeds ₹900 and ₹950. Run the local server with `npm run dev` to restart on save. Use a fresh synthetic account for each comparison. |
+| The expense threshold | `src/safety.js` | Find `expenseMultiplier` and `largeExpenseRupees`. For example, set the multiplier to 2. With three ₹450 expenses, a new ₹1,000 expense now qualifies because it exceeds ₹900. Run the local server with `npm run dev` to restart on save. Use a fresh synthetic account for each comparison. |
 | How an alert appears | `public/app.js` | Find `dashboard()` for Overview and `transactions()` for the latest records. Both read the reason saved by Express. |
 
 Amounts are stored in paise. The rule converts the editable rupee threshold to paise before comparing. A rule change applies when a transaction is created or edited. Previously saved reasons remain visible on existing records. Run `npm test` after a rule edit and update boundary tests if the teacher changes the specification.
+
+### Show four warnings on one expense
+
+1. Register a fresh local demo account with monthly income **₹19,000**. A blank income skips the income comparison. The optional field appears only at signup.
+2. Save the first three Food presets (₹400, ₹450 and ₹500). Choose Group dinner, change its amount to **₹10,000**, and save. It meets the large-expense threshold, exceeds half the income (₹9,500), and exceeds three times the baseline.
+3. Within five minutes choose the same preset again, enter ₹10,000 again, and save. The second dinner now has all four reasons. Its updated baseline is ₹2,837.50 and three times that average is ₹8,512.50. Open Overview to review it, then use Transactions to find it by month, type or flag status.
+
+For this implementation, a duplicate matches the same account, expense amount, category and merchant after trimming, collapsing spaces and ignoring case. Five minutes is inclusive and uses the server creation time even if the user changes the transaction date. Old records use their MongoDB ID timestamp when needed. The baseline uses the latest 12 expenses dated on or before the entry date with at least three samples. The row being edited is excluded. These matching and sampling choices fill details the original transcript left open. The four warnings accumulate and the expense is saved normally.

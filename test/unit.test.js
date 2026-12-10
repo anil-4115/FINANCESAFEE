@@ -49,12 +49,16 @@ test('dates must be valid calendar dates', () => {
   assert.throws(() => date('2026-12-32'));
 });
 
-test('expense threshold includes equality and requires both conditions', () => {
-  const baseline = amount => Array.from({ length: 3 }, () => ({ amount }));
-  // At a ₹100 average the ₹500 increase is the stricter condition.
-  assert.equal(transactionRisk(59999, 'expense', baseline(10000)).flagged, false);
-  assert.equal(transactionRisk(60000, 'expense', baseline(10000)).flagged, true);
-  // At a ₹450 average the 3× multiplier is the stricter condition.
-  assert.equal(transactionRisk(134999, 'expense', baseline(45000)).flagged, false);
-  assert.equal(transactionRisk(135000, 'expense', baseline(45000)).flagged, true);
+test('expense rules use exact thresholds and accumulate independent reasons', () => {
+  const risk = (amount, history = [], income, duplicate) => transactionRisk(amount, 'expense', history, income, duplicate);
+  const baseline = Array(3).fill({ amount: 10000 });
+  assert.equal(risk(999999).flagged, false);
+  assert.equal(risk(1000000).reasons.length, 1);
+  assert.equal(risk(50000, [], 100000).flagged, false);
+  assert.equal(risk(50001, [], 100000).reasons.length, 1);
+  assert.equal(risk(30000, baseline).flagged, false);
+  assert.equal(risk(30001, baseline).reasons.length, 1);
+  assert.equal(risk(999999, baseline.slice(1), null).flagged, false);
+  assert.equal(risk(1000000, baseline, 100000, true).reasons.length, 4);
+  assert.equal(transactionRisk(1000000, 'income', baseline, 1, true).flagged, false);
 });

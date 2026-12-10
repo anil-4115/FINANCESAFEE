@@ -49,6 +49,9 @@ const cleanRows = rows => rows.map(cleanRow);
 
 function transactionFields(body = {}) {
   if (!['income', 'expense'].includes(body.type)) invalid('Choose income or expense.');
+  if (body.category !== 'Other' && (body.type === 'income') !== (body.category === 'Salary')) {
+    invalid('Choose Salary or Other for income, or a spending category for expenses.');
+  }
   return {
     merchant: cleanText(body.merchant, 80, 'Name'),
     amount: money(body.amount, 'Amount'),
@@ -88,22 +91,50 @@ function financeRoutes(db) {
   });
 
   router.get('/transactions', async (req, res) => {
-    res.json(cleanRows(await db.transactions.find(owned(req)).sort({ date: -1, _id: -1 }).limit(100).toArray()));
+    const filter = owned(req);
+    const { type, flagged, month } = req.query;
+    if (type !== undefined) {
+      if (!['income', 'expense'].includes(type)) invalid('Invalid transaction type.');
+      filter.type = type;
+    }
+    if (flagged !== undefined) {
+      if (!['true', 'false'].includes(flagged)) invalid('Invalid flag status.');
+      filter.flagged = flagged === 'true' ? true : { $ne: true };
+    }
+    if (month !== undefined) {
+      if (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) invalid('Invalid month.');
+      filter.date = { $gte: month + '-01', $lte: month + '-31' };
+    }
+    res.json(cleanRows(await db.transactions.find(filter).sort({ date: -1, _id: -1 }).limit(100).toArray()));
   });
-  async function assess(req, entry, exclude) {
-    const filter = { ...owned(req), type: 'expense', date: { $lte: entry.date } };
-    if (exclude) filter._id = { $ne: exclude };
-    const recent = await db.transactions.find(filter).sort({ date: -1, _id: -1 }).limit(12).toArray();
-    return { ...entry, ...transactionRisk(entry.amount, entry.type, recent), reviewed: false };
+  async function assess(req, entry, createdAt, exclude) {
+    if (entry.type === 'income') return { ...entry, ...transactionRisk(entry.amount, entry.type, []), reviewed: false };
+    const ownExpenses = { ...owned(req), type: 'expense' };
+    if (exclude) ownExpenses._id = { $ne: exclude };
+    const start = new Date(createdAt.getTime() - 5 * 60 * 1000);
+    // Older rows only have MongoDB's server-side ObjectId creation time.
+    const recordedAt = { $ifNull: ['$createdAt', { $toDate: '$_id' }] };
+    const [recent, user, candidates] = await Promise.all([
+      db.transactions.find({ ...ownExpenses, date: { $lte: entry.date } }).sort({ date: -1, _id: -1 }).limit(12).toArray(),
+      db.users.findOne({ _id: req.userId }, { projection: { monthlyIncome: 1 } }),
+      db.transactions.find({ ...ownExpenses, amount: entry.amount, category: entry.category,
+        $expr: { $and: [{ $gte: [recordedAt, start] }, { $lte: [recordedAt, createdAt] }] } }, { projection: { merchant: 1 } }).toArray()
+    ]);
+    const normalize = name => name.trim().toLowerCase().replace(/\s+/g, ' ');
+    const duplicate = candidates.some(row => normalize(row.merchant) === normalize(entry.merchant));
+    return { ...entry, ...transactionRisk(entry.amount, entry.type, recent, user?.monthlyIncome, duplicate), reviewed: false };
   }
   router.post('/transactions', async (req, res) => {
-    const record = { ...await assess(req, transactionFields(req.body)), ...owned(req) };
+    const createdAt = new Date();
+    const record = { ...await assess(req, transactionFields(req.body), createdAt), ...owned(req), createdAt };
     const { insertedId } = await db.transactions.insertOne(record);
     res.status(201).json({ ...cleanRow(record), _id: insertedId });
   });
   router.put('/transactions/:id', async (req, res) => {
     const _id = id(req.params.id);
-    const fields = await assess(req, transactionFields(req.body), _id);
+    const existing = await db.transactions.findOne({ ...owned(req), _id }, { projection: { createdAt: 1 } });
+    if (!existing) return missing(res);
+    const fields = await assess(req, transactionFields(req.body), existing.createdAt || _id.getTimestamp(), _id);
     const result = await db.transactions.updateOne({ ...owned(req), _id }, { $set: fields });
     if (!result.matchedCount) return missing(res);
     res.json({ ...fields, _id });

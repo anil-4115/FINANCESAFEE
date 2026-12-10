@@ -74,6 +74,8 @@ function showLogin() {
   $('auth').hidden = false;
   $('account-name').textContent = '';
   $('review-filter').value = 'all';
+  $('type-filter').value = '';
+  $('month-filter').value = '';
   $('auth-form').reset();
   $('scan-form').reset();
   $('scan-result').hidden = true;
@@ -99,6 +101,7 @@ async function enter(user) {
 function setMode(nextMode) {
   mode = nextMode;
   const register = mode === 'register';
+  $('income-field').hidden = !register;
   $('name-field').hidden = !register;
   $('auth-form').elements.name.required = register;
   $('auth-form').elements.password.autocomplete = register ? 'new-password' : 'current-password';
@@ -180,11 +183,23 @@ onSubmit('scan-form', async form => {
   await scanHistory();
 });
 
+function syncTransactionCategories() {
+  const fields = $('transaction-form').elements;
+  for (const option of fields.category.options) {
+    option.disabled = option.value !== 'Other' && (fields.type.value === 'income') !== (option.value === 'Salary');
+  }
+  if (fields.category.selectedOptions[0]?.disabled) {
+    fields.category.value = fields.type.value === 'income' ? 'Salary' : 'Food';
+  }
+}
+$('transaction-form').elements.type.addEventListener('change', syncTransactionCategories);
+
 function resetTransaction() {
   editing = null;
   $('preset-field').hidden = false;
   $('expense-preset').value = '';
   $('transaction-form').reset();
+  syncTransactionCategories();
   const now = new Date();
   $('transaction-form').elements.date.value = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   $('transaction-heading').textContent = 'Add a transaction';
@@ -199,6 +214,7 @@ $('expense-preset').addEventListener('change', event => {
   fields.merchant.value = option.textContent.split(' · ')[0];
   fields.amount.value = option.value;
   fields.type.value = 'expense';
+  syncTransactionCategories();
   fields.category.value = 'Food';
 });
 
@@ -207,6 +223,7 @@ function editTransaction(item) {
   editing = item._id;
   const input = $('transaction-form').elements;
   for (const field of ['merchant','date','type','category']) input[field].value = item[field];
+  syncTransactionCategories();
   input.amount.value = (item.amount / 100).toFixed(2);
   $('transaction-heading').textContent = 'Edit transaction';
   $('transaction-submit').textContent = 'Save changes';
@@ -214,13 +231,17 @@ function editTransaction(item) {
   input.merchant.focus();
 }
 async function transactions() {
-  const data = await api('/transactions');
+  const params = new URLSearchParams();
+  if ($('type-filter').value) params.set('type', $('type-filter').value);
+  if ($('month-filter').value) params.set('month', $('month-filter').value);
   const filter = $('review-filter').value;
-  const visible = filter === 'all' ? data : data.filter(item =>
-    item.flagged && Boolean(item.reviewed) === (filter === 'reviewed'));
+  if (filter !== 'all') params.set('flagged', String(filter !== 'clear'));
+  const data = await api('/transactions?' + params);
+  const visible = ['pending', 'reviewed'].includes(filter) ? data.filter(item =>
+    Boolean(item.reviewed) === (filter === 'reviewed')) : data;
   list('transaction-list', visible, item => row(item.merchant + ' · ' + money(item.amount),
     item.date + ' · ' + item.category + ' · ' + item.type +
-      (item.flagged ? item.reviewed ? ' · Reviewed flag' : ' · Review: ' + item.reason : ''), [
+      (item.flagged ? (item.reviewed ? ' · Reviewed: ' : ' · Review: ') + item.reason : ''), [
       button('Edit', () => editTransaction(item)),
       button('Delete', async () => {
         if (!confirm('Delete this transaction?')) return;
@@ -230,7 +251,9 @@ async function transactions() {
       })
     ]), filter === 'all' ? 'No transactions yet.' : 'No matching records among your latest 100 transactions.');
 }
-$('review-filter').addEventListener('change', () => run(transactions));
+for (const id of ['review-filter', 'type-filter', 'month-filter']) {
+  $(id).addEventListener('change', () => run(transactions));
+}
 onSubmit('transaction-form', async form => {
   await api(editing ? '/transactions/' + editing : '/transactions', editing ? 'PUT' : 'POST', formData(form));
   resetTransaction();

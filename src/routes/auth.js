@@ -1,3 +1,4 @@
+const { money } = require('./finance');
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const { promisify } = require('node:util');
@@ -44,11 +45,13 @@ function authRoutes(db) {
     if (!valid || !name || name.length > 60) {
       return res.status(400).json({ error: 'Use a name, a valid email, and a password of 10–128 characters.' });
     }
+    const rawIncome = req.body.monthlyIncome;
+    const monthlyIncome = rawIncome == null || rawIncome === '' ? null : money(rawIncome, 'Monthly income', 0);
     const salt = randomBytes(16).toString('hex');
     const passwordHash = await hashPassword(password, salt);
     let result;
     try {
-      result = await db.users.insertOne({ name, email, salt, passwordHash, createdAt: new Date() });
+      result = await db.users.insertOne({ name, email, salt, passwordHash, monthlyIncome, createdAt: new Date() });
     } catch (error) {
       if (error.code === 11000) return res.status(409).json({ error: 'Unable to register with this email.' });
       throw error;

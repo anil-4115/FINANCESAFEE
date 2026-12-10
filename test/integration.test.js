@@ -52,7 +52,7 @@ test('end-to-end REST flows on a fresh, disposable MongoDB database', { timeout:
   const day = new Date().toISOString().slice(0, 10);
   const payload = { merchant: 'Example', type: 'expense', amount: '450.00', category: 'Food', date: day };
   assert.equal((await req('/api/transactions', 'POST', { ...payload, amount: -5 }, cookie)).status, 400);
-  for (let i = 0; i < 3; i++) assert.equal((await req('/api/transactions', 'POST', payload, cookie)).status, 201);
+  for (let i = 0; i < 3; i++) assert.equal((await req('/api/transactions', 'POST', { ...payload, merchant: 'Shop ' + i }, cookie)).status, 201);
   const expense = await req('/api/transactions', 'POST', { ...payload, amount: '2500' }, cookie);
   assert.equal(expense.status, 201);
   assert.equal(expense.data.flagged, true);
@@ -68,12 +68,48 @@ test('end-to-end REST flows on a fresh, disposable MongoDB database', { timeout:
   assert.equal((await req('/api/dashboard', 'GET', undefined, cookie)).data.alerts.length, 0);
   assert.equal((await req(url, 'PUT', { ...payload, amount: '2600' }, cookie)).data.amount, 260000);
 
-  const second = await req('/api/auth/register', 'POST', { ...creds, email: 'other@example.invalid' });
+  const second = await req('/api/auth/register', 'POST', { ...creds, email: 'other@example.invalid', monthlyIncome: '19000' });
   const otherCookie = second.cookie.split(';')[0];
   assert.equal((await req('/api/transactions', 'GET', undefined, otherCookie)).data.length, 0);
   assert.equal((await req(url, 'PUT', payload, otherCookie)).status, 404);
   assert.equal((await req(url, 'DELETE', {}, otherCookie)).status, 404);
   assert.equal((await req(url, 'DELETE', {}, cookie)).status, 204);
+  const add = (entry, owner = otherCookie) => req('/api/transactions', 'POST', { ...payload, ...entry }, owner);
+  assert.equal((await add({ type: 'income', category: 'Food' })).status, 400);
+  assert.equal((await add({ category: 'Salary' })).status, 400);
+  const small = await add({ merchant: 'Shop 0' });
+  assert.equal(small.data.flagged, false); // Matching first account's expense is private.
+  for (const merchant of ['Shop 1', 'Shop 2']) await add({ merchant });
+  const large = { merchant: 'Campus Store', amount: 10000, date: '2099-01-01' };
+  const first = await add(large);
+  assert.equal(first.data.reasons.length, 3);
+  const repeated = await add({ ...large, merchant: ' CAMPUS   Store ', createdAt: '2000-01-01' });
+  assert.equal(repeated.status, 201);
+  assert.equal(repeated.data.reasons.length, 4);
+  assert.match(repeated.data.reason, /five minutes/);
+  const filtered = await req('/api/transactions?month=2099-01&type=expense&flagged=true', 'GET', undefined, otherCookie);
+  assert.equal(filtered.data.length, 2);
+  assert.equal((await req('/api/transactions?month=2099-01&type=income', 'GET', undefined, otherCookie)).data.length, 0);
+  assert.equal((await req('/api/transactions?month=wrong', 'GET', undefined, otherCookie)).status, 400);
+  const { ObjectId } = require('mongodb');
+  const older = new Date(Date.now() - 301000);
+  await db.transactions.updateMany({ merchant: { $in: ['Campus Store', 'CAMPUS   Store'] } }, { $set: { createdAt: older } });
+  const later = await add(large);
+  assert.doesNotMatch(later.data.reason, /five minutes/);
+  const unchanged = await req('/api/transactions/' + later.data._id, 'PUT', { ...payload, ...large }, otherCookie);
+  assert.doesNotMatch(unchanged.data.reason, /five minutes/);
+  assert.equal((await db.transactions.findOne({ _id: new ObjectId(later.data._id) })).createdAt.toISOString(), later.data.createdAt);
+  const cutoff = new Date(new Date(later.data.createdAt).getTime() - 300000);
+  const previousId = new ObjectId(first.data._id);
+  await db.transactions.updateOne({ _id: previousId }, { $set: { createdAt: cutoff } });
+  const editLater = () => req('/api/transactions/' + later.data._id, 'PUT', { ...payload, ...large }, otherCookie);
+  assert.match((await editLater()).data.reason, /five minutes/);
+  await db.transactions.updateOne({ _id: previousId }, { $set: { createdAt: new Date(+cutoff - 1) } });
+  assert.doesNotMatch((await editLater()).data.reason, /five minutes/);
+  await db.transactions.updateOne({ _id: previousId }, { $unset: { createdAt: '', reasons: '' },
+    $set: { reason: 'Original review reason.' } });
+  const saved = await req('/api/transactions?flagged=true', 'GET', undefined, otherCookie);
+  assert.equal(saved.data.find(row => row._id === first.data._id).reason, 'Original review reason.');
   const goal = await req('/api/goals', 'POST', { name: 'Book fund', target: '1000', saved: '100', deadline: '2027-06-01' }, cookie);
   const goalPath = '/api/goals/' + goal.data._id;
   assert.equal(goal.status, 201);

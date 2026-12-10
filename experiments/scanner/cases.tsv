@@ -1,0 +1,33 @@
+split	label	message
+train	1	Pay a deposit to unlock your work assignment.
+train	1	Buy gift cards and send the numbers to your supervisor.
+train	1	Your prize requires an advance processing fee.
+train	1	Reveal your card CVV for the cash reward.
+train	1	Transfer money now to double your savings.
+train	1	Install remote access software to receive a refund.
+train	1	Forward the verification code to claim the bonus.
+train	1	Your account is frozen. Send your password to restore it.
+train	1	Recruitment requires payment before the interview.
+train	1	Enter your UPI PIN to collect the cash reward.
+train	0	Your lab timetable is posted in the student portal.
+train	0	The careers office published the interview schedule.
+train	0	Do not pay recruiters to apply for a vacancy.
+train	0	The library will close early for maintenance.
+train	0	Keep your verification code private.
+train	0	The receipt for your book purchase is available.
+train	0	The finance club meets on Friday.
+train	0	Scholarship forms are available at the college office.
+train	0	The cashier has acknowledged your deposit.
+train	0	The workshop covers safe use of mobile payments.
+test	1	Send a booking fee to reserve your internship seat.
+test	1	Pay me first and I will release your scholarship.
+test	1	Verify your KYC immediately by sharing your OTP with me.
+test	1	Give me the six digits from the bank so I can cancel this debit.
+test	1	A buyer asks you to approve a payment request to receive the sale proceeds.
+test	1	Your parcel is stuck. Transfer the clearance charge to my personal account.
+test	0	The scholarship office will never ask you to share your OTP.
+test	0	Submit your internship preferences through the placement office.
+test	0	The seminar explains how fake parcel messages work.
+test	0	Please confirm your attendance for the bank awareness event.
+test	0	The exam registration fee is listed in the student handbook.
+test	0	Your project group reserved a seat in the computer lab.

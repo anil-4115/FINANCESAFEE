@@ -1,0 +1,33 @@
+:root{color-scheme:dark;--bg:#101721;--panel:#182230;--ink:#eef5f7;--muted:#b6c4cc;--line:#344959;--mint:#8bf1c8;--warm:#ffd092;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 92% 2%,#1a3839 0%,var(--bg) 52%);min-height:100vh;color:var(--ink);line-height:1.55}
+.topbar{padding:1rem max(1.2rem,calc((100% - 71rem)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:1rem;background:#101721e8;min-height:4.7rem}
+.brand{display:inline-flex;align-items:center;gap:.65rem;color:var(--ink);text-decoration:none;font-weight:750;font-size:1.12rem}
+.mark{display:grid;place-items:center;border-radius:.68rem;color:#10291f;background:var(--mint);height:2.2rem;width:2.2rem;font-size:.85rem;font-weight:850}
+#account{display:flex;align-items:center;gap:.7rem} #account-name{max-width:10rem;overflow-wrap:anywhere}
+main,footer{max-width:74rem;margin:auto;padding:1.25rem 1.5rem}
+footer{font-size:.9rem;color:var(--muted);margin-top:2rem;border-top:1px solid var(--line)}
+.intro{padding:clamp(1rem,7vw,5rem) 0;display:grid;grid-template-columns:1.25fr .9fr;gap:clamp(1.5rem,6vw,5rem);align-items:center}
+.intro h1{font-size:clamp(3rem,9vw,6.5rem);letter-spacing:-.075em;line-height:.98}
+em{color:var(--mint);font-style:normal}
+h1,h2,h3,p{margin-top:0} h1{font-size:clamp(2.15rem,5vw,3.65rem);line-height:1.08;margin-bottom:.6rem;letter-spacing:-.045em}
+h2{font-size:1.3rem;margin-bottom:.75rem;letter-spacing:-.02em}
+.eyebrow{font-size:.82rem;font-weight:750;letter-spacing:.12em;color:var(--mint);margin-bottom:.55rem}.muted,.note,small{color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0 2rem}nav button,.quiet{background:transparent;border:1px solid var(--line);color:var(--ink)} nav [aria-current="page"],.switch [aria-pressed="true"]{background:#224238;color:var(--mint);border-color:#579e84}
+.columns,.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.1rem 0}.metrics{grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr))}
+.card,.metric{background:var(--panel);border:1px solid var(--line);border-radius:1.05rem;padding:clamp(1rem,2vw,1.45rem);min-width:0}
+.metric strong{font-size:clamp(1.25rem,3vw,1.8rem);display:block;color:var(--mint);overflow-wrap:anywhere}.metric span{color:var(--muted)}
+form{display:grid;gap:.85rem} form>button{justify-self:start}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem} label{font-weight:650;display:grid;gap:.25rem;min-width:0}
+input,select,textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:.58rem;background:#101922;color:var(--ink);padding:.6rem .7rem;min-height:2.7rem}
+textarea{resize:vertical}input[type=radio]{width:auto;min-height:auto}
+button{font:inherit;font-weight:690;border-radius:.58rem;border:1px solid transparent;background:var(--mint);color:#10291f;padding:.5rem .8rem;cursor:pointer;min-height:2.65rem}
+button:hover{filter:brightness(1.13)}button:disabled{opacity:.65;cursor:wait}:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+.actions,.switch{display:flex;flex-wrap:wrap;gap:.5rem}.switch{margin-bottom:1.2rem}.switch button{border-color:var(--line);background:#101922;color:var(--ink)}
+.row{padding:.75rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.row:last-child{border:0}.row p{margin:0 0 .35rem}.row .actions{margin-top:.45rem}
+.row input{max-width:13rem}.tag{display:inline-block;background:#234538;color:var(--mint);border-radius:100px;padding:.18rem .58rem;font-weight:720;font-size:.88rem}.warning{color:var(--warm)}
+#status,#scan-result,#quiz-result:not(:empty){padding:.75rem 1rem;margin:1rem 0;background:#203932;border:1px solid #467c68;border-radius:.7rem} #status.error{color:#ffd6c2;background:#492d2b;border-color:#a96959}
+progress{width:100%;height:.65rem;accent-color:var(--mint)}
+fieldset{border:1px solid var(--line);border-radius:.65rem;margin-bottom:.75rem}fieldset label{display:flex;align-items:center;gap:.5rem;font-weight:400;margin:.3rem 0}
+@media(max-width:740px){.intro,.columns{grid-template-columns:1fr}main,footer{padding:1rem}.topbar{padding:.75rem 1rem}nav{margin-bottom:1.3rem}}
+@media(max-width:380px){.fields{grid-template-columns:1fr}.topbar{flex-wrap:wrap}}

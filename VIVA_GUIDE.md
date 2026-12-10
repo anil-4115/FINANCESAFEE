@@ -93,3 +93,16 @@ The same Express app serves the static files and the APIs. This removes a separa
 ## 6. A short demo script
 
 “First, I sign in. Next, I scan a sample KYC message. The system gives 75 because four rules matched and explains the four reasons. Then I add an unusually large expense. The backend compares it with earlier expenses, saves it in MongoDB and shows it on the dashboard. I finish by opening the route in VS Code and tracing the exact request, validation, database query and response.”
+
+## 7. Teacher demonstration and live changes
+
+Start with an empty synthetic account on the local test server. Open Transactions and choose Lunch, Groceries, Dinner, and Group dinner in that order. Click Add transaction after each selection. Selecting an example only fills the form, so you can change its amount before saving. Select Needs review to find the group dinner. Open Overview, explain the ₹450 baseline and mark the alert reviewed. Open Transactions again and select Reviewed flags to show the retained record.
+
+| If your teacher asks you to change… | Open | What to do and how to see it |
+|---|---|---|
+| A button label or an example expense | `public/index.html` | Find “Lunch” in the Demo expense select. Edit its display text and option value together, save, and refresh. |
+| The accent color | `public/styles.css` | Change `--mint` in the first rule, save, and refresh. The logo and accent text use this color. |
+| The expense threshold | `src/safety.js` | Find `expenseMultiplier` and `minimumIncreaseRupees`. For example, set the multiplier to 2. With three ₹450 expenses, a new ₹1,000 expense now qualifies because it exceeds ₹900 and ₹950. Run the local server with `npm run dev` to restart on save. Use a fresh synthetic account for each comparison. |
+| How an alert appears | `public/app.js` | Find `dashboard()` for Overview and `transactions()` for the latest records. Both read the reason saved by Express. |
+
+Amounts are stored in paise. The rule converts the editable rupee threshold to paise before comparing. A rule change applies when a transaction is created or edited. Previously saved reasons remain visible on existing records. Run `npm test` after a rule edit and update boundary tests if the teacher changes the specification.

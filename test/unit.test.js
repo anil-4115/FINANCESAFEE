@@ -48,3 +48,13 @@ test('dates must be valid calendar dates', () => {
   assert.throws(() => date('2026-02-29'));
   assert.throws(() => date('2026-12-32'));
 });
+
+test('expense threshold includes equality and requires both conditions', () => {
+  const baseline = amount => Array.from({ length: 3 }, () => ({ amount }));
+  // At a ₹100 average the ₹500 increase is the stricter condition.
+  assert.equal(transactionRisk(59999, 'expense', baseline(10000)).flagged, false);
+  assert.equal(transactionRisk(60000, 'expense', baseline(10000)).flagged, true);
+  // At a ₹450 average the 3× multiplier is the stricter condition.
+  assert.equal(transactionRisk(134999, 'expense', baseline(45000)).flagged, false);
+  assert.equal(transactionRisk(135000, 'expense', baseline(45000)).flagged, true);
+});

@@ -73,6 +73,7 @@ function showLogin() {
   $('account').hidden = true;
   $('auth').hidden = false;
   $('account-name').textContent = '';
+  $('review-filter').value = 'all';
   $('auth-form').reset();
   $('scan-form').reset();
   $('scan-result').hidden = true;
@@ -181,6 +182,8 @@ onSubmit('scan-form', async form => {
 
 function resetTransaction() {
   editing = null;
+  $('preset-field').hidden = false;
+  $('expense-preset').value = '';
   $('transaction-form').reset();
   const now = new Date();
   $('transaction-form').elements.date.value = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -189,7 +192,18 @@ function resetTransaction() {
   $('cancel-edit').hidden = true;
 }
 $('cancel-edit').addEventListener('click', resetTransaction);
+$('expense-preset').addEventListener('change', event => {
+  const option = event.target.selectedOptions[0];
+  if (!option.value) return;
+  const fields = $('transaction-form').elements;
+  fields.merchant.value = option.textContent.split(' · ')[0];
+  fields.amount.value = option.value;
+  fields.type.value = 'expense';
+  fields.category.value = 'Food';
+});
+
 function editTransaction(item) {
+  $('preset-field').hidden = true;
   editing = item._id;
   const input = $('transaction-form').elements;
   for (const field of ['merchant','date','type','category']) input[field].value = item[field];
@@ -201,7 +215,10 @@ function editTransaction(item) {
 }
 async function transactions() {
   const data = await api('/transactions');
-  list('transaction-list', data, item => row(item.merchant + ' · ' + money(item.amount),
+  const filter = $('review-filter').value;
+  const visible = filter === 'all' ? data : data.filter(item =>
+    item.flagged && Boolean(item.reviewed) === (filter === 'reviewed'));
+  list('transaction-list', visible, item => row(item.merchant + ' · ' + money(item.amount),
     item.date + ' · ' + item.category + ' · ' + item.type +
       (item.flagged ? item.reviewed ? ' · Reviewed flag' : ' · Review: ' + item.reason : ''), [
       button('Edit', () => editTransaction(item)),
@@ -211,8 +228,9 @@ async function transactions() {
         if (editing === item._id) resetTransaction();
         await transactions();
       })
-    ]), 'No transactions yet.');
+    ]), filter === 'all' ? 'No transactions yet.' : 'No matching records among your latest 100 transactions.');
 }
+$('review-filter').addEventListener('change', () => run(transactions));
 onSubmit('transaction-form', async form => {
   await api(editing ? '/transactions/' + editing : '/transactions', editing ? 'PUT' : 'POST', formData(form));
   resetTransaction();

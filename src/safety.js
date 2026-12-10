@@ -35,11 +35,15 @@ function scanMessage(message) {
   };
 }
 
+// Edit these two values to change the rule and its on-screen explanation.
+const expenseMultiplier = 3;
+const minimumIncreaseRupees = 500;
+
 function transactionRisk(amount, type, recentExpenses) {
   if (type !== 'expense' || recentExpenses.length < 3) return { flagged: false, reason: '' };
   const average = recentExpenses.reduce((total, entry) => total + entry.amount, 0) / recentExpenses.length;
-  return amount >= average * 3 && amount - average >= 50000
-    ? { flagged: true, reason: 'At least 3× your recent average expense and ₹500 above it.' }
+  return amount >= average * expenseMultiplier && amount - average >= minimumIncreaseRupees * 100
+    ? { flagged: true, reason: `At least ${expenseMultiplier}× your recent average expense and ₹${minimumIncreaseRupees} above it.` }
     : { flagged: false, reason: '' };
 }
 

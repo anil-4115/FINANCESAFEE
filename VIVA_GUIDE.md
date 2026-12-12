@@ -121,3 +121,19 @@ For this implementation, a duplicate matches the same account, expense amount, c
 2. In Budgets & goals, enter a ₹12,000 target, ₹3,000 saved and ₹1,500 per month. In `public/app.js`, find `Math.ceil(remaining / item.monthly)`. The six deposits cover ₹9,000. Change the sample contribution to ₹2,000 on a second goal and explain why it takes five deposits. The estimate assumes regular contributions and ignores interest.
 3. Compare a fixed deposit and recurring deposit in Explore & compare. In `public/explore.js`, edit a product description and refresh. Search for gold. The last fictional price is ₹203. Daily volatility is the population standard deviation of four daily percentage changes. Change the final sample price and show the recalculation.
 4. Read the help panel alongside the private incident log. Explain that only the user can submit a report to the official service. Guidance and educational references reviewed 12 December 2026 include [Chakshu](https://sancharsaathi.gov.in/sfc), [India Post](https://www.indiapost.gov.in/banking-services/savings) and [SEBI](https://investor.sebi.gov.in/pdf/reference-material/ppt/PPT%2013%20%20on%20Introduction%20to%20ETFs.pdf).
+
+## 9. Three-minute presentation
+
+Start with `npm run demo` while local MongoDB is running. Use a fictional account and a monthly income of ₹19,000.
+
+- **First minute** — Select Scholarship and scan. Point out why an upfront fee changes the result. Compare Class notice. Explain how the rule score is calculated.
+- **Second minute** — Enter ₹400, ₹450, ₹500 and two ₹10,000 group dinners. Open Overview and explain the four warnings on the second dinner. Mark it reviewed.
+- **Third minute** — Show the six-deposit goal in section 8. Search gold in Explore & compare. Point out that the price series is fictional. To make a visible change, edit the Class notice button text in public/index.html and refresh.
+
+For a classroom trial, give each of five volunteers a fictional example without showing predictions. Ask what they noticed and what they would do next. Record only the task, whether they completed it, and any point of confusion. Revise a confusing step and repeat the task.
+
+### How to explain the AI result
+
+The app calculates its warnings with readable rules. A separate experiment compares the rules with a text classifier trained on 20 examples. In an external SMS spam check, the classifier raised many false alarms. Spam labels and student fraud labels represent different questions. This result supports keeping the model experimental.
+
+Have a reviewer copy `experiments/scanner/review.tsv` outside the project. Replace UNLABELED with 1 for suspicious, 0 for ordinary, or ? where the context is insufficient. Preserve the tab separator. Aim for balanced coverage without forcing labels. Run `python experiments/scanner/evaluate.py --review reviewed.tsv` from the project folder with scikit-learn installed. The evaluator counts uncertain examples separately.

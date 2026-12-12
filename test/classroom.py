@@ -1,0 +1,85 @@
+"""Optional Playwright rehearsal against a fresh npm run demo session."""
+from playwright.sync_api import sync_playwright,expect
+from secrets import token_urlsafe
+with sync_playwright() as pw:
+    b = pw.chromium.launch()
+    p=b.new_page(viewport={'width':1280,'height':960})
+    p.set_default_timeout(5000)
+    errors=[]
+    p.on('pageerror',lambda e: errors.append(e.name))
+    p.goto('http://127.0.0.1:3030')
+    get=p.locator
+    def fill(form,**values):
+        for k,v in values.items():
+            get('#'+form+'-form [name='+k+']').fill(v)
+    def register():
+        get('#register-mode').click()
+        fill('auth',name='Student',email=token_urlsafe(9)+'@example.invalid',password=token_urlsafe(20),monthlyIncome='19000')
+        get('#auth-submit').click()
+        expect(get('#scanner')).to_be_visible()
+    def mobile():
+        p.set_viewport_size({'width':390,'height':844})
+        assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        p.set_viewport_size({'width':1280,'height':960})
+    def nav(page):
+        get('[data-page='+page+']').click()
+    register()
+    for example,expected in [('sample-message','Critical'),('notice-example','No listed'),('grant-example','college office')]:
+        get('#'+example).click()
+        get('#scan-form button').first.click()
+        expect(get('#scan-result')).to_contain_text(expected)
+    mobile()
+    nav('transactions')
+    for index,amount in enumerate(['400','450','500','2500','2500']):
+        get('#expense-preset').select_option(amount)
+        if index>=3: fill('transaction',amount='10000')
+        get('#transaction-submit').click()
+        expect(get('#transaction-list .row')).to_have_count(index+1)
+    for reason in ['10,000','50%','3×','five minutes']:
+        expect(get('#transaction-list .row').first).to_contain_text(reason)
+    mobile()
+    nav('dashboard')
+    expect(get('#alerts .row')).to_have_count(2)
+    get('#alerts button').first.click()
+    expect(get('#alerts .row')).to_have_count(1)
+    mobile()
+    nav('planning')
+    expect(get('#goals')).to_contain_text('No goals yet')
+    fill('profile',income='19000',expenses='12000')
+    get('#profile-form button').click()
+    expect(get('#surplus')).to_contain_text('7,000')
+    fill('budget',limit='1200')
+    get('#budget-form button').click()
+    expect(get('#budgets')).to_contain_text('Over limit')
+    fill('goal',name='Laptop',target='12000',saved='3000',monthly='1500',deadline='2028-01-01')
+    get('#goal-form button').click()
+    expect(get('#goals')).to_contain_text('6 monthly deposits')
+    fill('goal',name='Private draft')
+    mobile()
+    nav('explore')
+    get('#product-category').select_option('Funds')
+    expect(get('#comparison')).to_contain_text('Pooled investment')
+    get('#market-search').fill('gold')
+    expect(get('#market-detail')).to_contain_text('203')
+    mobile()
+    nav('tools')
+    fill('sim',rate='0')
+    get('#sim-form button').click()
+    expect(get('#sim-result')).to_contain_text('7,000')
+    get('#report-form button').click()
+    expect(get('#reports .row')).to_have_count(1)
+    for i,answer in enumerate([1,0,2]):
+        get(f'[name=q{i}][value="{answer}"]').check()
+    get('#quiz-form button').click()
+    expect(get('#quiz-result')).to_contain_text('3 / 3')
+    mobile()
+    get('#logout').click()
+    register()
+    expect(get('#scans')).to_contain_text('No scans yet')
+    nav('planning')
+    expect(get('#goals')).to_contain_text('No goals yet')
+    expect(get('#goal-form [name=name]')).to_have_value('')
+    expect(get('#profile-form [name=income]')).to_have_value('')
+    assert not errors
+    print('PASS six screens at desktop and mobile widths, two accounts, no page errors')
+    b.close()

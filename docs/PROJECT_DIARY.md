@@ -32,3 +32,13 @@ The scanner opens after login. Three fictional examples support a classroom rehe
 Node unit tests passed 11/11. The isolated MongoDB integration test passed 1/1 including profile privacy, validation and existing account isolation checks. Chromium passed the three scan results, planned balance, six-deposit savings example, Funds category, gold search, empty search and Overview. Checked scanner, planning and comparison widths at 390 pixels.
 
 We reused pilot cases while improving rules. The 12 examples now measure regressions only. Rules missed 4/6 suspicious examples and flagged 0/6 ordinary ones. Classifier alone missed 2/6 and flagged 1/6. Either warning missed 1/6 and flagged 1/6. The independent evaluation remains open.
+
+## 12 December 2026 · Classroom release candidate
+
+Added a local-only demo launcher, reset unfinished forms on sign-out and prepared a randomized sheet of 60 fictional messages for independent labeling. The model remains offline.
+
+- `npm test` passed 11/11. `npm run test:integration` passed 1/1 against an isolated MongoDB 7.0.26 server.
+- Chromium rehearsed registration, three scans, the four reasons on a repeat expense, review, planning, budgeting, goals, product filters, market search, simulation, report logging, quiz and a second account. All six screens fit at 390 px in the rehearsal. The same flow passed on the local demo launcher. Interrupting it left zero demo databases on the isolated server.
+- To repeat the optional browser test, install Python Playwright and its Chromium browser, start a fresh `npm run demo`, then run `python test/classroom.py` from another terminal. The verification environment used a portable Chromium binary with environment-specific launch settings.
+- External check using Almeida and Hidalgo's [UCI SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection). Download the original ZIP and run `python experiments/scanner/evaluate.py --uci sms+spam+collection.zip`. The script checks the archive hash, removes duplicate messages by trimmed case-folded text and prints only totals. The original model and thresholds were used. Among 642 unique spam and 4,517 ordinary messages, the rules missed 608 spam and flagged zero ordinary messages. The classifier missed 239 spam and flagged 1,418 ordinary messages. Combining the two gave the same counts as the classifier. The corpus measures spam and predates the intended student use case.
+- Human labeling, classroom feedback and production release remain pending.

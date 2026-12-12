@@ -77,8 +77,10 @@ function showLogin() {
   $('type-filter').value = '';
   $('month-filter').value = '';
   $('auth-form').reset();
-  $('scan-form').reset();
-  $('profile-form').reset();
+  for (const form of document.querySelectorAll('#workspace form')) form.reset();
+  $('market-search').value = '';
+  $('product-category').value = '';
+  setMode('login');
   $('surplus').textContent = '';
   $('scan-result').hidden = true;
   $('scan-result').replaceChildren();
@@ -104,6 +106,7 @@ function setMode(nextMode) {
   mode = nextMode;
   const register = mode === 'register';
   $('income-field').hidden = !register;
+  $('auth-form').elements.monthlyIncome.disabled = !register;
   $('name-field').hidden = !register;
   $('auth-form').elements.name.required = register;
   $('auth-form').elements.password.autocomplete = register ? 'new-password' : 'current-password';

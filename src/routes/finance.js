@@ -162,10 +162,26 @@ function financeRoutes(db) {
     res.status(204).end();
   });
 
+  router.get('/profile', async (req, res) => {
+    const user = await db.users.findOne({ _id: req.userId }, { projection: { profile: 1 } });
+    res.json(user?.profile || {});
+  });
+  router.put('/profile', async (req, res) => {
+    const data = req.body || {};
+    if (!['', 'Low', 'Moderate', 'High'].includes(data.risk)) invalid('Choose a risk tolerance.');
+    const profile = { risk: data.risk };
+    for (const key of ['income', 'expenses', 'savings', 'investments']) {
+      if (data[key] !== '' && data[key] != null) profile[key] = money(data[key], key, 0);
+    }
+    await db.users.updateOne({ _id: req.userId }, { $set: { profile } });
+    res.json(profile);
+  });
+
   router.get('/goals', async (req, res) => res.json(cleanRows(await db.goals.find(owned(req)).sort({ deadline: 1 }).limit(100).toArray())));
   router.post('/goals', async (req, res) => {
     const data = req.body ?? {};
     const record = { name: cleanText(data.name, 70, 'Goal name'), target: money(data.target, 'Target'),
+      monthly: money(data.monthly === '' ? 0 : data.monthly ?? 0, 'Contribution', 0),
       saved: money(data.saved, 'Saved amount', 0), deadline: date(data.deadline, 'Deadline'), ...owned(req) };
     const { insertedId } = await db.goals.insertOne(record);
     res.status(201).json({ ...cleanRow(record), _id: insertedId });

@@ -110,6 +110,11 @@ test('end-to-end REST flows on a fresh, disposable MongoDB database', { timeout:
     $set: { reason: 'Original review reason.' } });
   const saved = await req('/api/transactions?flagged=true', 'GET', undefined, otherCookie);
   assert.equal(saved.data.find(row => row._id === first.data._id).reason, 'Original review reason.');
+  const profile = { income: '19000', expenses: '12000', risk: 'Moderate' };
+  assert.equal((await req('/api/profile', 'PUT', profile, cookie)).status, 200);
+  assert.equal((await req('/api/profile', 'GET', undefined, cookie)).data.income, 1900000);
+  assert.deepEqual((await req('/api/profile', 'GET', undefined, otherCookie)).data, {});
+  assert.equal((await req('/api/profile', 'PUT', { ...profile, savings: -1 }, cookie)).status, 400);
   const goal = await req('/api/goals', 'POST', { name: 'Book fund', target: '1000', saved: '100', deadline: '2027-06-01' }, cookie);
   const goalPath = '/api/goals/' + goal.data._id;
   assert.equal(goal.status, 201);

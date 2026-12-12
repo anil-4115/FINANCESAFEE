@@ -62,3 +62,15 @@ test('expense rules use exact thresholds and accumulate independent reasons', ()
   assert.equal(risk(1000000, baseline, 100000, true).reasons.length, 4);
   assert.equal(transactionRisk(1000000, 'income', baseline, 1, true).flagged, false);
 });
+
+test('student advance fees trigger review and a protective notice stays low', () => {
+  assert.equal(scanMessage('Pay a booking fee to reserve your internship.').level, 'Review');
+  assert.equal(scanMessage('Never pay a booking fee for an internship.').level, 'Low');
+  assert.equal(scanMessage('Scholarship applications close tomorrow.').level, 'Low');
+});
+
+test('a standalone OTP reminder differs from a request for a code', () => {
+  assert.equal(scanMessage('The scholarship office will never ask you to share your OTP.').score, 0);
+  assert.equal(scanMessage('Share your OTP.').level, 'Review');
+  assert.ok(scanMessage('Never share your OTP. Send it to us now.').score >= 25);
+});

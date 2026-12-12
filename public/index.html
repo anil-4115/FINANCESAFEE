@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101721">
-  <title>FinanceSafe | Financial safety workspace</title>
+  <title>FinanceSafe | Financial Fraud Assistant</title>
   <link rel="stylesheet" href="/styles.css">
+  <script src="/explore.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
@@ -16,9 +17,9 @@
 <main>
   <section id="auth" class="intro" hidden>
     <div>
-      <p class="eyebrow">FINANCIAL SAFETY WORKSPACE</p>
+      <p class="eyebrow">FINANCIAL FRAUD ASSISTANT</p>
       <h1>Pause. Check.<br><em>Stay safer.</em></h1>
-      <p>Spot warning signs in suspicious messages and make sense of your spending in one place.</p>
+      <p>Check a message for scam signals, understand the warning and decide what to do next.</p>
       <p class="note">Student project. Use sample figures, not sensitive financial information.</p>
     </div>
     <div class="card">
@@ -35,10 +36,11 @@
   <div id="status" aria-live="polite" role="status" hidden></div>
   <div id="workspace" hidden>
     <nav id="navigation" aria-label="Workspace sections">
-      <button data-page="dashboard" aria-current="page">Overview</button>
-      <button data-page="scanner">Scam scanner</button>
+      <button data-page="scanner" aria-current="page">Scam scanner</button>
+      <button data-page="dashboard">Overview</button>
       <button data-page="transactions">Transactions</button>
       <button data-page="planning">Budgets &amp; goals</button>
+      <button data-page="explore">Explore &amp; compare</button>
       <button data-page="tools">Tools &amp; learning</button>
     </nav>
     <section id="dashboard" class="page">
@@ -52,18 +54,25 @@
       </div>
     </section>
     <section id="scanner" class="page" hidden>
-      <p class="eyebrow">CHECK BEFORE YOU ACT</p><h1>Scam scanner</h1>
+      <p class="eyebrow">FINANCIAL FRAUD ASSISTANT</p><h1>Is this message suspicious?</h1>
       <div class="columns">
         <article class="card">
-          <h2>Check a message</h2>
+          <h2>Check a message or link</h2>
           <p class="muted">Checks for warning signs without opening any links. Raw scan text is not saved.</p>
           <form id="scan-form">
             <label>Message or link<textarea name="message" required maxlength="3000" rows="6" placeholder="Paste a message. Remove passwords, codes and account numbers."></textarea></label>
-            <div class="actions"><button>Check warning signs</button><button type="button" class="quiet" id="sample-message">Use example</button></div>
+            <div class="actions"><button>Check warning signs</button><button type="button" class="quiet" id="sample-message">KYC example</button><button type="button" class="quiet" id="grant-example">Scholarship</button><button type="button" class="quiet" id="notice-example">Class notice</button></div>
           </form>
-          <div id="scan-result" hidden></div>
+          <div id="scan-result" role="status" hidden></div>
         </article>
-        <article class="card"><h2>Recent checks</h2><div id="scans"></div></article>
+        <aside>
+          <article class="card"><h2>Get help in India</h2>
+            <p>Received a suspicious call, SMS or WhatsApp message? <a href="https://sancharsaathi.gov.in/sfc" rel="noreferrer" target="_blank">Report it through Chakshu</a>.</p>
+            <p>Already lost money? Call <a href="tel:1930">1930</a> or visit the <a href="https://cybercrime.gov.in/" rel="noreferrer" target="_blank">National Cyber Crime Reporting Portal</a>.</p>
+            <small>Saving a report in FinanceSafe only adds it to your private log.</small>
+          </article>
+          <article class="card"><h2>Recent checks</h2><div id="scans"></div></article>
+        </aside>
       </div>
     </section>
     <section id="transactions" class="page" hidden>
@@ -97,10 +106,40 @@
         <article class="card"><h2>Savings goals</h2>
           <form id="goal-form"><label>Goal<input name="name" maxlength="70" required></label>
             <div class="fields"><label>Target (₹)<input name="target" type="number" min="0.01" step="0.01" required></label><label>Already saved (₹)<input name="saved" type="number" min="0" step="0.01" value="0" required></label></div>
+            <label>Monthly contribution (₹, optional)<input name="monthly" type="number" min="0" step="0.01"></label>
             <label>Deadline<input name="deadline" type="date" required></label><button>Add goal</button>
           </form><div id="goals"></div>
         </article>
       </div>
+      <article class="card">
+        <h2>Planning profile</h2>
+        <p class="muted">Use sample figures in rupees. These estimates are separate from recorded spending and the income used for transaction alerts.</p>
+        <form id="profile-form">
+          <div class="fields">
+            <label>Planned monthly income<input name="income" type="number" min="0" step="0.01"></label>
+            <label>Planned monthly expenses<input name="expenses" type="number" min="0" step="0.01"></label>
+            <label>Current savings<input name="savings" type="number" min="0" step="0.01"></label>
+            <label>Investments<input name="investments" type="number" min="0" step="0.01"></label>
+          </div>
+          <label>Risk tolerance<select name="risk"><option value="">Undecided</option><option>Low</option><option>Moderate</option><option>High</option></select></label>
+          <output id="surplus"></output>
+          <button>Save profile</button>
+        </form>
+      </article>
+    </section>
+    <section id="explore" class="page" hidden>
+      <p class="eyebrow">FINANCIAL EDUCATION</p><h1>Explore &amp; compare</h1>
+      <article class="card">
+        <label>Category<select id="product-category"><option value="">All products</option><option>Deposits</option><option>Funds</option><option>Other</option></select></label>
+        <div class="columns" id="comparison"></div>
+        <p class="muted">Further reading · <a href="https://www.indiapost.gov.in/banking-services/savings">India Post savings schemes</a> · <a href="https://investor.sebi.gov.in/pdf/reference-material/ppt/PPT%2013%20%20on%20Introduction%20to%20ETFs.pdf">SEBI guide to ETFs</a></p>
+      </article>
+      <article class="card"><h2>Market explorer</h2>
+        <p class="muted">Demo market data · Fictional prices for five trading days</p>
+        <label>Search examples<input id="market-search" type="search" placeholder="Try gold or equity"></label>
+        <div id="market-list" class="actions"></div>
+        <div id="market-detail" aria-live="polite"></div>
+      </article>
     </section>
     <section id="tools" class="page" hidden>
       <p class="eyebrow">LEARN AND PRACTISE</p><h1>Tools and learning</h1>

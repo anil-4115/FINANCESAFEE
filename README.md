@@ -13,7 +13,7 @@ FinanceSafe is a financial-safety and spending tracker for a college demonstrati
 - **Budgets and goals:** category limits, spending-versus-budget indicators and savings goals with editable progress.
 - **Tools and learning:** hypothetical savings calculator, private incident log and a short safety quiz.
 
-The original's learned fraud model, chatbot, CSV import, market/product catalogue and personalized investment recommendations are not ported in this teaching version. The scanner is **rule-based**, and a low score does not prove that a message is safe. The app neither moves money nor files an incident with a bank.
+The original's learned fraud model, chatbot, CSV import and personalized investment recommendations are not ported in this teaching version. The scanner is **rule-based**, and a low score does not prove that a message is safe. The app neither moves money nor files an incident with a bank.
 
 ## Get it running on Windows
 
@@ -41,7 +41,7 @@ Use the Node URL, not VS Code Live Server. Express serves the frontend and API t
 ## First demo
 
 1. Create a test account using fake details.
-2. Open **Scam scanner**, click **Use example**, then **Check warning signs**. The bundled example scores **75/100, Critical**, with four reasons.
+2. Open **Scam scanner**, click **KYC example**, then **Check warning signs**. The bundled example scores **75/100, Critical**, with four reasons.
 3. Add three current-month expenses of **₹400, ₹450 and ₹500**, then one of **₹2,500**, all under Food. The last expense is flagged for review. Mark it reviewed on the Overview tab.
 4. Set a Food budget of **₹1,500** and show the over-limit indicator. Add and update a savings goal.
 5. Sign out. Nothing you entered should be visible without signing back in.

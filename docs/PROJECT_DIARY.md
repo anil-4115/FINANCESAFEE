@@ -24,3 +24,11 @@ Final checks used synthetic accounts in a fresh local MongoDB 7.0.26 database. U
 Run `python experiments/scanner/evaluate.py` with Node and scikit-learn (tested with 1.8.0). The program fits TF-IDF word unigrams and bigrams and logistic regression on 20 invented English messages. Twelve separately written examples are reserved for evaluation. The rule baseline treats Review, High and Critical as warnings. The model uses its default decision threshold.
 
 Of six suspicious and six ordinary examples, rules missed five and flagged one ordinary message. The classifier missed two and flagged one ordinary message. Combining warnings from either detector missed two and flagged two ordinary messages. The model missed the upfront scholarship payment request and flagged a seminar announcement. These hand-written fixtures exercise the workflow; real-world performance remains unknown. Existing unit suite: 9 passed.
+
+## 12 December 2026 · Fraud assistant, planning and comparison
+
+The scanner opens after login. Three fictional examples support a classroom rehearsal. Added a student fee warning, a narrowly scoped protective OTP notice exception and links to India's official reporting services. New planning profile estimates live on the signed-in user. They are separate from signup income and recorded transactions. Existing goals without a monthly contribution still display normally. Added a seven-product educational comparison and three fictional market examples.
+
+Node unit tests passed 11/11. The isolated MongoDB integration test passed 1/1 including profile privacy, validation and existing account isolation checks. Chromium passed the three scan results, planned balance, six-deposit savings example, Funds category, gold search, empty search and Overview. Checked scanner, planning and comparison widths at 390 pixels.
+
+We reused pilot cases while improving rules. The 12 examples now measure regressions only. Rules missed 4/6 suspicious examples and flagged 0/6 ordinary ones. Classifier alone missed 2/6 and flagged 1/6. Either warning missed 1/6 and flagged 1/6. The independent evaluation remains open.

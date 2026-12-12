@@ -10,8 +10,17 @@ const rules = [
 
 function scanMessage(message) {
   const reasons = [];
+  // Only exempt a whole protective notice. A second request still needs checking.
+  const protectiveNotice = /^(?:the scholarship office will |we will )?(?:never|do not) (?:ask you to )?share (?:your )?otp[.!]?$/i.test(message.trim());
   for (const [pattern, reason, points] of rules) {
+    if (protectiveNotice) break;
     if (pattern.test(message)) reasons.push({ reason, points });
+  }
+  const request = message.replace(/\b(?:never|do not|don’t|don't)\s+(?:pay|transfer|deposit)\b/gi, '');
+  const studentOffer = /\b(scholarship|placement|internship|job offer)\b/i.test(message);
+  const advanceFee = /\b(pay|transfer|deposit)\b.{0,45}\b(fee|deposit|advance|release|reserve)\b/i.test(request);
+  if (studentOffer && advanceFee) {
+    reasons.push({ reason: 'Possible request for money before a scholarship or placement', points: 35 });
   }
   const links = message.match(/(?:https?:\/\/|www\.)[^\s<>"']+/gi) || [];
   if (links.length) reasons.push({ reason: 'Contains a link; its destination was not verified', points: 8 });
@@ -29,7 +38,9 @@ function scanMessage(message) {
   const level = score >= 75 ? 'Critical' : score >= 45 ? 'High' : score >= 25 ? 'Review' : 'Low';
   return {
     score, level, reasons,
-    advice: score >= 25
+    advice: studentOffer && advanceFee
+      ? 'Pause before paying. Check the offer directly with your college office using its published contact details.'
+      : score >= 25
       ? 'Do not share codes or use the link. Verify the request through the official app or a trusted number.'
       : 'Few warning signs were found. This does not mean the message is safe; verify unexpected requests independently.'
   };

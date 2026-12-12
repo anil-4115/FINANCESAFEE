@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const money = paise => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(paise / 100);
 const formData = form => Object.fromEntries(new FormData(form));
 const pages = Array.from(document.querySelectorAll('.page'));
-let page = 'dashboard';
+let page = 'scanner';
 let mode = 'login';
 let editing = null;
 
@@ -78,6 +78,8 @@ function showLogin() {
   $('month-filter').value = '';
   $('auth-form').reset();
   $('scan-form').reset();
+  $('profile-form').reset();
+  $('surplus').textContent = '';
   $('scan-result').hidden = true;
   $('scan-result').replaceChildren();
   $('sim-result').textContent = '';
@@ -96,7 +98,7 @@ async function enter(user) {
     select.replaceChildren(...config[select.dataset.options].map(value => new Option(value, value)));
   }
   resetTransaction();
-  await navigate('dashboard');
+  await navigate('scanner');
 }
 function setMode(nextMode) {
   mode = nextMode;
@@ -168,18 +170,27 @@ async function scanHistory() {
   list('scans', data, item => row(item.level + ' · ' + item.score + '/100',
     new Date(item.createdAt).toLocaleString() + ' · ' + item.reasons.length + ' warning sign(s).'), 'No scans yet.');
 }
-$('sample-message').addEventListener('click', () => {
-  $('scan-form').elements.message.value = 'Example only: Urgent KYC notice. Confirm your OTP immediately to avoid a blocked account.';
-  $('scan-form').elements.message.focus();
-});
+const scanInput = $('scan-form').elements.message;
+scanInput.addEventListener('input', () => { $('scan-result').hidden = true; });
+function loadExample(message) {
+  scanInput.value = message;
+  $('scan-result').hidden = true;
+  scanInput.focus();
+}
+$('sample-message').onclick = () => loadExample('Urgent KYC notice. Confirm your OTP immediately to avoid a blocked account.');
+$('grant-example').onclick = () => loadExample('Pay a booking fee to release your scholarship.');
+$('notice-example').onclick = () => loadExample('The scholarship office opens at 10 on Monday.');
 onSubmit('scan-form', async form => {
+  const message = scanInput.value;
   const result = await api('/scans', 'POST', formData(form));
+  if (scanInput.value !== message) return;
   const box = $('scan-result');
+  box.classList.toggle('attention', result.score >= 25);
   box.hidden = false;
   const reasons = element('ul');
   for (const finding of result.reasons) reasons.append(element('li', finding.reason + ' (+' + finding.points + ')'));
   box.replaceChildren(element('h3', result.level + ' · ' + result.score + '/100'),
-    result.reasons.length ? reasons : element('p', 'No listed warning signs matched.'), element('p', result.advice));
+    result.reasons.length ? reasons : element('p', 'No listed warning signs matched.'), element('strong', 'What to do next'), element('p', result.advice));
   await scanHistory();
 });
 
@@ -261,20 +272,42 @@ onSubmit('transaction-form', async form => {
   status('Transaction saved.');
 });
 
+function displayProfile(profile) {
+  const fields = $('profile-form').elements;
+  for (const key of ['income', 'expenses', 'savings', 'investments']) {
+    fields[key].value = profile[key] == null ? '' : profile[key] / 100;
+  }
+  fields.risk.value = profile.risk || '';
+  $('surplus').textContent = profile.income != null && profile.expenses != null
+    ? 'Planned monthly balance: ' + money(profile.income - profile.expenses) : '';
+}
+onSubmit('profile-form', async form => {
+  displayProfile(await api('/profile', 'PUT', formData(form)));
+  status('Profile saved.');
+});
 async function planning() {
+  await Promise.all([refreshPlans(), api('/profile').then(displayProfile)]);
+}
+async function refreshPlans() {
   const [summary, goals] = await Promise.all([api('/dashboard'), api('/goals')]);
   list('budgets', summary.budgetStatus, item => {
     const card = meterRow(item.category, item.spent, item.limit);
     card.append(button('Remove', async () => {
       if (!confirm('Remove this budget limit?')) return;
       await api('/budgets/' + encodeURIComponent(item.category), 'DELETE');
-      await planning();
+      await refreshPlans();
     }));
     return card;
   }, 'Save a category limit to start tracking it.');
   list('goals', goals, item => {
     const card = meterRow(item.name, item.saved, item.target);
     card.append(element('p', 'Target date: ' + item.deadline, 'muted'));
+    const remaining = Math.max(0, item.target - item.saved);
+    if (!remaining) card.append(element('strong', 'Goal reached'));
+    else if (item.monthly) {
+      const months = Math.ceil(remaining / item.monthly);
+      card.append(element('p', money(remaining) + ' remaining · ' + months + ' monthly deposits at ' + money(item.monthly)));
+    }
     const input = element('input');
     input.type = 'number';
     input.min = '0';
@@ -284,11 +317,11 @@ async function planning() {
     const actions = element('div', undefined, 'actions');
     actions.append(input, button('Update saved', async () => {
       await api('/goals/' + item._id, 'PATCH', { saved: input.value });
-      await planning();
+      await refreshPlans();
     }), button('Delete', async () => {
       if (!confirm('Delete this goal?')) return;
       await api('/goals/' + item._id, 'DELETE');
-      await planning();
+      await refreshPlans();
     }));
     card.append(actions);
     return card;
@@ -297,13 +330,13 @@ async function planning() {
 onSubmit('budget-form', async form => {
   await api('/budgets', 'PUT', formData(form));
   form.reset();
-  await planning();
+  await refreshPlans();
   status('Budget saved.');
 });
 onSubmit('goal-form', async form => {
   await api('/goals', 'POST', formData(form));
   form.reset();
-  await planning();
+  await refreshPlans();
   status('Goal added.');
 });
 
@@ -341,7 +374,7 @@ onSubmit('quiz-form', async form => {
   $('quiz-result').replaceChildren(element('strong', result.score + ' / ' + result.total),
     ...result.results.map(item => element('p', (item.correct ? 'Correct: ' : 'Review: ') + item.explanation)));
 });
-const loaders = { dashboard, scanner: scanHistory, transactions, planning, tools: async () => { await Promise.all([reports(), quiz()]); } };
+const loaders = { explore, dashboard, scanner: scanHistory, transactions, planning, tools: async () => { await Promise.all([reports(), quiz()]); } };
 fetch('/api/me').then(async res => {
   if (!res.ok) {
     showLogin();

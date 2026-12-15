@@ -1,6 +1,6 @@
 # FinanceSafe
 
-FinanceSafe is a financial-safety and spending tracker for a college demonstration. This is a simpler rebuild of the original FinanceSafe in the separate **FINANCESAFEE** repository.
+FinanceSafe is a financial-safety and spending tracker for a college demonstration. This repository (**FINANCESAFEE**, with two E’s) is a simpler rebuild of the [original FinanceSafe](https://github.com/anil-4115/FinanceSafe).
 
 **Stack:** Node.js, Express, MongoDB, HTML, CSS and plain JavaScript. There is one Node process, one website origin and no frontend build step.
 
@@ -10,10 +10,12 @@ Install Node 22 or newer and start MongoDB Community Server on the default local
 
 ```sh
 npm ci
-npm run demo
+node scripts/demo.js
 ```
 
 Open [FinanceSafe on this computer](http://127.0.0.1:3030). Create a fictional account with ₹19,000 monthly income. The demo bypasses environment files and connects only to local MongoDB. Each launch creates a fresh random database. Ctrl+C requests cleanup of that database. A forced shutdown can leave the temporary database on disk.
+
+On Windows, open the inner directory containing both `package.json` and `scripts/demo.js`. If PowerShell blocks `npm.ps1`, run `npm.cmd ci` instead, then run the Node command above. The demo only uses local MongoDB; no Atlas credentials are required.
 
 Open the [viva guide](VIVA_GUIDE.md) for the presentation and the [project diary](docs/PROJECT_DIARY.md) for test evidence.
 
